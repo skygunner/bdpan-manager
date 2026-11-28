@@ -1,0 +1,16 @@
+# wails 构建产物
+build/
+frontend/wailsjs/
+frontend/node_modules/
+*.log
+.DS_Store
+
+# 本地构建产物
+/bdpan-manager
+/bdpan-headless
+
+.env
+.zcode/
+bdpan-config/
+bdpan-data/
+bdpan-logs/

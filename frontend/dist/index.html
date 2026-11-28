@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>bdpan-sync 下载管理器</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<div id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 64 64" width="28" height="28"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b7eff"/><stop offset="1" stop-color="#2a5fd9"/></linearGradient></defs><rect x="4" y="4" width="56" height="56" rx="13" fill="#0f1522"/><path d="M32 14v22m0 0-9-9m9 9 9-9" fill="none" stroke="url(#bg1)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 44h32" stroke="url(#bg1)" stroke-width="5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">bdpan-sync</div>
+        <div class="brand-sub">下载管理器</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" data-page="tasks">
+        <svg viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1ZM5 19a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1Z"/></svg>
+        下载中心 <span id="nav-task-count" class="nav-badge">0</span>
+      </button>
+      <button class="nav-item" data-page="settings">
+        <svg viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 .1-1 7.5 7.5 0 0 0-.1-1l2.1-1.6a.5.5 0 0 0 .1-.7l-2-3.4a.5.5 0 0 0-.6-.2l-2.5 1a7.7 7.7 0 0 0-1.7-1l-.4-2.6A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.5.4L9.1 5a7.7 7.7 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.4a.5.5 0 0 0 .1.7L4.5 11a7.5 7.5 0 0 0-.1 1 7.5 7.5 0 0 0 .1 1l-2.1 1.6a.5.5 0 0 0-.1.7l2 3.4c.1.2.4.3.6.2l2.5-1a7.7 7.7 0 0 0 1.7 1l.4 2.6a.5.5 0 0 0 .5.4h4a.5.5 0 0 0 .5-.4l.4-2.6a7.7 7.7 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.4a.5.5 0 0 0-.1-.7L19.4 13ZM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5Z"/></svg>
+        设置
+      </button>
+      <button class="nav-item" data-page="system">
+        <svg viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5l1 3h-1l-1-3h-4l-1 3H6l1-3H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 2v10h16V6H4Zm2 2h5v5H6V8Z"/></svg>
+        系统状态
+      </button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="foot-ver">bdpan-manager <span id="side-ver"></span></div>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <main class="main">
+      <!-- ============ 下载中心 ============ -->
+      <section id="page-tasks" class="page active">
+        <div class="tabs-bar">
+          <div class="tabs" id="task-tabs">
+            <button class="tab active" data-f="all">全部<i id="cnt-all">0</i></button>
+            <button class="tab" data-f="running">进行中<i id="cnt-running">0</i></button>
+            <button class="tab" data-f="enabled">已启用<i id="cnt-enabled">0</i></button>
+            <button class="tab" data-f="disabled">已停用<i id="cnt-disabled">0</i></button>
+            <button class="tab" data-f="failed">失败<i id="cnt-failed">0</i></button>
+          </div>
+          <div class="tabs-actions">
+            <div class="searchbox">
+              <svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M10 4a6 6 0 1 0 3.72 10.7l4.79 4.8a1 1 0 0 0 1.42-1.42l-4.8-4.79A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
+              <input id="task-search" placeholder="搜索任务名称 / 链接 / 目录">
+            </div>
+            <button class="btn ghost" id="btn-legacy-import" style="display:none">导入旧部署</button>
+            <button class="btn primary" id="btn-add-task">
+              <svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"/></svg>
+              新建任务
+            </button>
+          </div>
+        </div>
+        <div id="task-list" class="task-list"></div>
+        <div id="task-empty" class="empty" style="display:none">
+          <svg viewBox="0 0 24 24" width="44" height="44"><path fill="currentColor" opacity=".3" d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1ZM5 19a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1Z"/></svg>
+          <h3 id="empty-title">还没有同步任务</h3>
+          <p id="empty-text">点击右上角「新建任务」，粘贴一个百度网盘分享链接即可开始定时增量同步。</p>
+          <button class="btn primary" id="btn-empty-add">创建第一个任务</button>
+        </div>
+      </section>
+
+      <!-- ============ 设置 ============ -->
+      <section id="page-settings" class="page">
+        <header class="page-head">
+          <div>
+            <h1>设置</h1>
+            <p class="page-sub">全局默认值会作为新建任务的初始值；账号与工具在这里管理</p>
+          </div>
+        </header>
+
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-head"><h3>百度账号</h3><span id="login-chip" class="chip">检测中…</span></div>
+            <details class="manual-login">
+              <summary>手动登录（填写 Cookie）</summary>
+              <div class="field"><label>BDUSS</label><input id="in-bduss" type="password" placeholder="从浏览器 Cookie 复制 BDUSS 值"></div>
+              <div class="field"><label>STOKEN <span class="opt">（转存必需）</span></label><input id="in-stoken" type="password" placeholder="从浏览器 Cookie 复制 STOKEN 值"></div>
+              <div class="field"><label>或整串 Cookie</label><input id="in-cookies" type="password" placeholder="BDUSS=xxx; STOKEN=yyy; …（填了此项则忽略上面两个字段）"></div>
+              <button class="btn primary" id="btn-login">登 录</button>
+              <span class="hint-inline" id="login-msg"></span>
+            </details>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>下载引擎 BaiduPCS-Go</h3><span id="bpcs-chip" class="chip">检测中…</span></div>
+            <div class="field"><label>可执行文件路径</label>
+              <div class="row"><input id="in-bpcs-path" placeholder="/home/…/.local/bin/BaiduPCS-Go"><button class="btn ghost" id="btn-bpcs-locate">查找</button></div>
+            </div>
+            <div class="kv"><span>当前版本</span><b id="bpcs-version">-</b></div>
+            <div class="kv"><span>最新版本</span><b id="bpcs-latest">-</b></div>
+            <div class="row">
+              <button class="btn ghost" id="btn-bpcs-install">一键安装</button>
+              <button class="btn ghost" id="btn-bpcs-update">一键更新</button>
+              <span class="hint-inline" id="bpcs-msg"></span>
+            </div>
+            <div class="progress" id="bpcs-progress" style="display:none"><div class="bar" id="bpcs-bar"></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>默认下载策略</h3></div>
+            <div class="field"><label>默认保存根目录（新任务的初始值）</label>
+              <div class="row"><input id="in-default-local"><button class="btn ghost" id="btn-open-default-local">打开</button></div>
+            </div>
+            <div class="field"><label>覆盖规则（已有同名文件时）</label>
+              <div class="seg" id="seg-overwrite">
+                <button data-v="skip" class="active">按名跳过</button>
+                <button data-v="md5">MD5 对比</button>
+                <button data-v="size">大小对比</button>
+                <button data-v="mtime">远端较新</button>
+                <button data-v="overwrite">全量覆盖</button>
+              </div>
+              <p class="hint" id="overwrite-desc"></p>
+            </div>
+            <div class="field toggle-row">
+              <div><b>镜像模式默认值</b><p class="hint">远端已删除的文件，本地也一并删除（远端清单解析失败时自动放弃删除）</p></div>
+              <label class="switch"><input type="checkbox" id="in-delete-local"><span></span></label>
+            </div>
+            <p class="hint">归档模式 = 按名跳过 + 不删本地，即“只增不减”。</p>
+          </div>
+
+            <div class="card">
+            <div class="card-head"><h3>定时与通知</h3></div>
+            <div class="field"><label>默认同步频次</label>
+              <div class="seg" id="seg-schedule">
+                <button data-v="*:0/30" class="active">每 30 分钟</button>
+                <button data-v="hourly">每小时</button>
+                <button data-v="*-*-* 00/6:00:00">每 6 小时</button>
+                <button data-v="*-*-* 18:00:00">每天 18:00</button>
+                <button data-v="custom">自定义</button>
+              </div>
+              <div class="sched-custom" id="s-sched-custom" style="display:none">
+                每隔 <input type="number" id="s-int-h" min="1" max="24" step="1" value="6"> 小时，
+                从每天 <input type="number" id="s-start-h" min="0" max="23" step="1" value="9"> :
+                <input type="number" id="s-start-m" min="0" max="59" step="1" value="0"> 开始
+                <span class="sched-preview" id="s-sched-preview"></span>
+              </div>
+              <span class="hint-inline" id="s-cal-msg"></span>
+            </div>
+            <div class="field toggle-row">
+              <div><b>桌面系统通知</b><p class="hint">任务开始 / 完成 / 失败时弹系统通知（显示 10 秒）；应用内同步弹气泡</p></div>
+              <label class="switch"><input type="checkbox" id="in-notify" checked><span></span></label>
+            </div>
+            <div class="field toggle-row" id="row-linger">
+              <div><b>允许未登录桌面时运行（linger）</b><p class="hint">开启后即使注销/锁屏，用户级 timer 仍会照常执行</p></div>
+              <label class="switch"><input type="checkbox" id="in-linger"><span></span></label>
+              <span class="hint-inline" id="linger-msg"></span>
+            </div>
+            <div class="field" id="row-scope"><label>定时任务安装层级</label>
+              <div class="seg" id="seg-scope">
+                <button data-v="user" class="active">用户级（推荐）</button>
+                <button data-v="system">系统级（需授权）</button>
+              </div>
+            </div>
+            <div class="field toggle-row">
+              <div><b>桌面快捷方式</b><p class="hint">在应用菜单创建启动图标</p></div>
+              <label class="switch"><input type="checkbox" id="in-desktop"><span></span></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>日志</h3></div>
+            <div class="field"><label>日志根目录（每任务一个文件）</label>
+              <div class="row"><input id="in-logdir"><button class="btn ghost" id="btn-open-logdir">打开</button></div>
+            </div>
+            <p class="hint">journal 里也有完整记录：journalctl --user -u 'bdpan-sync-*'</p>
+          </div>
+
+          <div class="card danger-card">
+            <div class="card-head"><h3>卸载本套件</h3></div>
+            <p class="hint">移除 systemd 服务与脚本；<b>归档数据永远不会被删除</b>。</p>
+            <button class="btn danger" id="btn-uninstall">卸载…</button>
+          </div>
+        </div>
+        <div class="save-bar">
+          <span class="hint-inline" id="settings-msg"></span>
+          <button class="btn primary" id="btn-save-settings">保存设置</button>
+        </div>
+      </section>
+
+      <!-- ============ 系统状态 ============ -->
+      <section id="page-system" class="page">
+        <header class="page-head">
+          <div>
+            <h1>系统状态</h1>
+            <p class="page-sub">systemd timer / service 与日志的一站式视图</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn ghost" id="btn-refresh-status">刷新</button>
+          </div>
+        </header>
+        <div id="sys-cards" class="sys-grid"></div>
+        <div class="card log-card">
+          <div class="card-head">
+            <h3>实时日志</h3>
+            <div class="row">
+              <label class="switch mini"><input type="checkbox" id="log-autoscroll" checked><span></span></label>
+              <span class="hint-inline">自动滚动</span>
+              <button class="btn ghost" id="btn-journal-today">journal 今日</button>
+              <button class="btn ghost" id="btn-open-logdir2">打开日志目录</button>
+            </div>
+          </div>
+          <pre id="system-log" class="logview">加载中…</pre>
+        </div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <div class="sb-left">
+        <svg viewBox="0 0 24 24" width="14" height="14" class="sb-arrow"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1ZM5 19a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1Z"/></svg>
+        <b id="sb-speed">0 KB/s</b>
+        <span class="vsep"></span>
+        <span id="sb-tasks">共 0 个任务</span>
+        <span class="vsep"></span>
+        <span id="sb-running">0 个进行中</span>
+      </div>
+      <div class="sb-right">
+        <span class="led" id="foot-led"></span>
+        <span id="foot-text">检查中…</span>
+        <span class="vsep"></span>
+        <span class="sb-ver">v<span id="app-ver"></span></span>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- 任务编辑抽屉 -->
+<div id="drawer-mask" class="mask" style="display:none"></div>
+<aside id="task-drawer" class="drawer">
+  <div class="drawer-head">
+    <h2 id="drawer-title">新建任务</h2>
+    <button class="icon-btn" id="drawer-close">✕</button>
+  </div>
+  <div class="drawer-body">
+    <input type="hidden" id="t-id">
+    <div class="field"><label>任务名称</label><input id="t-name" placeholder="例：示例归档"></div>
+    <div class="field"><label>分享链接（支持 ?pwd= 提取码 / share/init?surl= 格式）</label>
+      <div class="row"><input id="t-url" placeholder="https://pan.baidu.com/s/1xxxx?pwd=abcd"><button class="btn ghost" id="t-copy-url">复制</button></div>
+    </div>
+    <div class="field"><label>本地保存目录</label><input id="t-local" placeholder="/mnt/storage/bdpan-share-sync/sync-archive"></div>
+    <div class="field"><label>网盘 staging 根目录</label><input id="t-staging" placeholder="/apps/bdpan-sync"></div>
+    <div class="field"><label>同步频次</label>
+      <div class="seg" id="t-seg-schedule">
+        <button data-v="*:0/30">30 分钟</button>
+        <button data-v="hourly">1 小时</button>
+        <button data-v="*-*-* 00/6:00:00">6 小时</button>
+        <button data-v="*-*-* 18:00:00">每天 18:00</button>
+        <button data-v="custom">自定义</button>
+      </div>
+      <div class="sched-custom" id="t-sched-custom" style="display:none">
+        每隔 <input type="number" id="t-int-h" min="1" max="24" step="1" value="6"> 小时，
+        从每天 <input type="number" id="t-start-h" min="0" max="23" step="1" value="9"> :
+        <input type="number" id="t-start-m" min="0" max="59" step="1" value="0"> 开始
+        <span class="sched-preview" id="t-sched-preview"></span>
+      </div>
+      <span class="hint-inline" id="t-cal-msg"></span>
+    </div>
+    <div class="field"><label>覆盖规则</label>
+      <div class="seg" id="t-seg-overwrite">
+        <button data-v="skip">按名跳过</button>
+        <button data-v="md5">MD5 对比</button>
+        <button data-v="size">大小对比</button>
+        <button data-v="mtime">远端较新</button>
+        <button data-v="overwrite">全量覆盖</button>
+      </div>
+      <p class="hint" id="t-overwrite-desc"></p>
+    </div>
+    <div class="field toggle-row">
+      <div><b>镜像清理本地</b><p class="hint">下载成功后，删除网盘已不存在的本地文件（危险操作，谨慎开启）</p></div>
+      <label class="switch"><input type="checkbox" id="t-delete-local"><span></span></label>
+    </div>
+    <div class="field toggle-row">
+      <div><b>启用定时</b><p class="hint">关闭则只保留任务配置，不运行</p></div>
+      <label class="switch"><input type="checkbox" id="t-enabled" checked><span></span></label>
+    </div>
+  </div>
+  <div class="drawer-foot">
+    <span class="hint-inline" id="t-msg"></span>
+    <button class="btn ghost" id="t-cancel">取消</button>
+    <button class="btn primary" id="t-save">保存任务</button>
+  </div>
+</aside>
+
+<!-- 日志抽屉 -->
+<div id="log-drawer" class="drawer log-drawer">
+  <div class="drawer-head">
+    <h2 id="log-task-name">任务日志</h2>
+    <div class="row">
+      <span class="chip speed" id="log-speed" style="display:none"></span>
+      <button class="btn ghost" id="log-rerun">重新同步</button>
+      <button class="icon-btn" id="log-close">✕</button>
+    </div>
+  </div>
+  <pre id="log-content" class="logview tall"></pre>
+</div>
+
+<!-- 文件列表抽屉（下载队列管理） -->
+<div id="files-drawer" class="drawer files-drawer">
+  <div class="drawer-head">
+    <h2 id="files-title">文件列表</h2>
+    <div class="row">
+      <span class="chip" id="files-round"></span>
+      <button class="btn primary sm" id="files-sync-now">立即同步</button>
+      <button class="icon-btn" id="files-close">✕</button>
+    </div>
+  </div>
+  <div class="files-summary">
+    <div class="progress fat"><div class="bar" id="files-bar"></div></div>
+    <div class="files-chips" id="files-chips"></div>
+  </div>
+  <div class="files-toolbar">
+    <button class="btn primary sm" id="files-refresh" title="重新转存分享并合并清单，捕获上游新放的文件">⟳ 刷新同步源</button>
+    <button class="btn sm" id="files-prio" title="下完当前文件后，紧接着下载勾选的文件/目录（不打断当前；目录=整棵子树）">⤒ 优先同步选中文件</button>
+    <button class="btn sm" id="files-preempt" title="打断当前正在下载的文件（断点保存），立刻开始下载勾选的文件/目录（目录=整棵子树）">⏭ 马上同步选中文件</button>
+    <button class="btn ghost sm" id="files-unprio" title="只清除勾选文件的优先级标记，其他排队中的文件不受影响">取消选中的优先同步</button>
+    <button class="btn ghost sm" id="files-retry" title="把失败的文件重新排回下载队列">重试失败</button>
+    <span class="vsep"></span>
+    <button class="btn ghost sm" id="files-check-on" title="把勾选的文件/目录设为参与同步——已排除的文件恢复下载">同步选中</button>
+    <button class="btn ghost sm" id="files-check-off" title="把勾选的文件/目录设为不参与同步——不再下载；已完成文件保留">排除选中</button>
+    <span class="vsep"></span>
+    <div class="filter-box">
+      <label>仅同步</label><input id="files-inc" placeholder="扩展名如 mp4,mkv">
+      <label>排除</label><input id="files-exc" placeholder="扩展名如 tmp,part">
+      <button class="btn ghost sm" id="files-filter-apply">应用</button>
+      <button class="btn ghost sm" id="files-filter-clear">清除</button>
+    </div>
+    <span class="spacer"></span>
+    <input id="files-search" placeholder="搜索文件名…">
+  </div>
+  <div id="files-tree" class="files-tree"></div>
+  <div class="files-foot">
+    <span class="hint-inline" id="files-msg"></span>
+    <span class="hint-inline" id="files-updated"></span>
+  </div>
+</div>
+
+<!-- 通用确认弹窗 -->
+<div id="modal-mask" class="mask" style="display:none">
+  <div class="modal">
+    <h3 id="modal-title">确认</h3>
+    <p id="modal-text"></p>
+    <div id="modal-checks" class="modal-checks"></div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="modal-cancel">取消</button>
+      <button class="btn danger" id="modal-ok">确认</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" class="toasts"></div>
+<script src="src/app.js"></script>
+</body>
+</html>

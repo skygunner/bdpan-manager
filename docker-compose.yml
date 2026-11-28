@@ -1,0 +1,16 @@
+services:
+  bdpan:
+    build: .
+    image: bdpan-headless:latest
+    container_name: bdpan
+    restart: unless-stopped
+    environment:
+      # 时区决定 "每天 18:00" 的锚点，务必按你的时区设置
+      - TZ=Australia/Sydney
+    volumes:
+      # 配置 + BaiduPCS-Go 登录态（首次登录后持久化）
+      - ./bdpan-config:/config
+      # 归档数据（只增不减，永远不会被程序删除）
+      - ./bdpan-data:/data
+      # 任务日志
+      - ./bdpan-logs:/logs

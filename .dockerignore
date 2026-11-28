@@ -1,0 +1,9 @@
+.git
+build
+*.md
+docker-compose.yml
+.env
+.zcode
+bdpan-config
+bdpan-data
+bdpan-logs
